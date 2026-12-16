@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Расписание 7-А</title>
+<style>
+  :root {
+    --glass-bg: rgba(20, 22, 28, 0.55);
+    --glass-border: rgba(255, 255, 255, 0.18);
+    --glass-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+    --text: #eef1f6;
+    --muted: rgba(238, 241, 246, 0.55);
+    --accent: #8ab4ff;
+    --radius: 28px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    min-height: 100vh;
+    font-family: -apple-system, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-x: hidden;
+    background: #0d0f14;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -20%;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(120, 150, 220, 0.22) 0%, transparent 40%),
+      radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.10) 0%, transparent 35%),
+      radial-gradient(circle at 70% 90%, rgba(80, 110, 180, 0.18) 0%, transparent 45%),
+      radial-gradient(circle at 10% 85%, rgba(60, 70, 95, 0.25) 0%, transparent 45%),
+      linear-gradient(135deg, #0d0f14, #161922);
+    filter: blur(30px);
+    z-index: -2;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .widget {
+    width: 100%;
+    max-width: 430px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.22);
+    padding: 22px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .widget::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.02) 45%, rgba(255,255,255,0.08));
+    pointer-events: none;
+  }
+
+  .widget > * { position: relative; z-index: 1; }
+
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+  .top .day { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .4px; text-transform: uppercase; }
+  .top .week { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .clock {
+    font-size: 28px;
+    font-weight: 300;
+    letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .next-card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 20px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+  }
+  .next-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pulse {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 0 rgba(138,180,255,.6);
+    animation: pulse 1.8s infinite;
+  }
+  @keyframes pulse {
+    70% { box-shadow: 0 0 0 9px rgba(138,180,255,0); }
+    100% { box-shadow: 0 0 0 0 rgba(138,180,255,0); }
+  }
+
+  .next-title {
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.15;
+    text-transform: uppercase;
+    letter-spacing: -.2px;
+    margin-bottom: 6px;
+    color: #ffffff;
+  }
+  .next-time {
+    font-size: 14px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    align-items: center;
+  }
+  .next-time b { color: var(--text); font-weight: 600; }
+
+  .countdown {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .countdown .label { font-size: 12px; color: var(--muted); }
+  .bar {
+    flex: 1;
+    height: 7px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.12);
+    overflow: hidden;
+  }
+  .bar > i {
+    display: block;
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #6ea8ff, #a78bfa, #c4b5fd);
+    transition: width .5s ease;
+  }
+  .countdown .sec { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .list { display: flex; flex-direction: column; gap: 7px; }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 15px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.10);
+    transition: transform .15s, background .2s;
+  }
+  .item.now {
+    background: rgba(138,180,255,0.14);
+    border-color: rgba(138,180,255,0.45);
+    box-shadow: 0 8px 22px rgba(80,120,220,0.18);
+    transform: scale(1.015);
+  }
+  .item.passed { opacity: .4; }
+
+  .num {
+    width: 24px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .subject {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .time {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+    line-height: 1.25;
+  }
+  .pe { font-size: 13px; letter-spacing: 1px; }
+
+  .days {
+    display: flex;
+    gap: 6px;
+    margin-top: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .days::-webkit-scrollbar { display: none; }
+  .day-btn {
+    flex: 0 0 auto;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.05);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .day-btn.active {
+    background: rgba(138,180,255,0.20);
+    border-color: rgba(138,180,255,0.55);
+  }
+
+  /* Стиль для выходного */
+  .dayoff-title {
+    font-size: 28px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -.5px;
+    margin-bottom: 6px;
+    background: linear-gradient(90deg, #6ea8ff, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+</style>
+</head>
+<body>
+  <div class="widget">
+    <div class="top">
+      <div>
+        <div class="day" id="dayName">—</div>
+        <div class="week" id="weekLabel">7-А</div>
+      </div>
+      <div class="clock" id="clock">--:--</div>
+    </div>
+
+    <div class="next-card">
+      <div class="next-label"><span class="pulse"></span><span id="nextState">СЛЕДУЮЩИЙ УРОК</span></div>
+      <div class="next-title" id="nextTitle">—</div>
+      <div class="next-time" id="nextTime"></div>
+      <div class="countdown" id="countdownRow">
+        <span class="label">до звонка</span>
+        <div class="bar"><i id="barFill" style="width:0%"></i></div>
+        <span class="sec" id="countdown">--:--</span>
+      </div>
+    </div>
+
+    <div class="list" id="list"></div>
+
+    <div class="days" id="days"></div>
+  </div>
+
+<script>
+const BELLS = [
+  ["08:30", "09:05"],
+  ["09:15", "09:50"],
+  ["10:00", "10:35"],
+  ["10:45", "11:20"],
+  ["11:30", "12:05"],
+  ["12:15", "12:50"],
+  ["13:00", "13:35"],
+  ["13:45", "14:20"]
+];
+
+const SCHEDULE = {
+  mon: {
+    name: "Понедельник",
+    w1: ["География", "Геометрия", "Укр.литература", "Англ.мова"],
+    w2: ["География", "Геометрия", "Укр.литература", "Англ.мова"],
+    w3: ["География", "Геометрия", "Укр.литература", "Англ.мова"],
+    w4: ["География", "Геометрия", "Укр.литература", "Англ.мова"]
+  },
+  tue: {
+    name: "Вторник",
+    w1: ["Фізкультура", "Укр.мова", "Зарубіжна література", "Всесвітня історія"],
+    w2: ["Укр.мова", "Трудове навчання", "Інформатика", "Фізкультура"],
+    w3: ["Трудове навчання", "Українська мова", "Мистецтво", "Фізкультура"],
+    w4: ["Укр.мова", "Всесвітня історія", "Інформатика", "Хімія"]
+  },
+  wed: {
+    name: "Среда",
+    w1: [], w2: [], w3: [], w4: []
+  },
+  thu: {
+    name: "Четвер",
+    w1: ["Громадянська освіта", "PE", "Українська мова", "Фізика"],
+    w2: ["Зарубіжна література", "PE", "Історія України", "Фізика"],
+    w3: ["Інформатика", "PE", "Укр.мова", "Фізика"],
+    w4: ["Зарубіжна література", "PE", "Історія України", "Фізика"]
+  },
+  fri: {
+    name: "П'ятниця",
+    w1: ["Англ.мова", "ЗБД", "Хімія", "Фізкультура"],
+    w2: ["Англ.мова", "ЗБД", "Алгебра", "Мистецтво"],
+    w3: ["Англ.мова", "ЗБД", "Зарубіжна література", "Мистецтво"],
+    w4: ["Англ.мова", "ЗБД", "Алгебра", "Інформатика"]
+  },
+  sat: {
+    name: "Субота",
+    w1: ["Алгебра", "Біологія", "PE", "Фізкультура"],
+    w2: ["Алгебра", "Біологія", "PE", null],
+    w3: ["Алгебра", "Біологія", "PE", "Фізкультура"],
+    w4: ["Алгебра", "Біологія", "PE", null]
+  },
+  sun: {
+    name: "Воскресенье",
+    w1: [], w2: [], w3: [], w4: []
+  }
+};
+
+const DAY_ORDER = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+let manualDay = null;
+
+function toMin(hhmm) {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+}
+function nowMin() {
+  const d = new Date();
+  return d.getHours() * 60 + d.getMinutes();
+}
+function currentWeek() {
+  const d = new Date();
+  return Math.min(4, Math.ceil(d.getDate() / 7));
+}
+function todayKey() {
+  if (manualDay) return manualDay;
+  const jsDay = new Date().getDay(); // 0 = вс, 1 = пн ... 6 = сб
+  const map = { 0: "sun", 1: "mon", 2: "tue", 3: "wed", 4: "thu", 5: "fri", 6: "sat" };
+  return map[jsDay];
+}
+function lessonsFor(dayKey, weekNum) {
+  const d = SCHEDULE[dayKey];
+  if (!d) return [];
+  const arr = d["w" + weekNum] || d.w1;
+  return arr.map((s, i) => ({
+    idx: i + 1,
+    subject: s,
+    start: BELLS[i]?.[0],
+    end: BELLS[i]?.[1]
+  })).filter(x => x.subject);
+}
+
+function render() {
+  const dayKey = todayKey();
+  const weekNum = currentWeek();
+  const day = SCHEDULE[dayKey];
+  const lessons = lessonsFor(dayKey, weekNum);
+
+  document.getElementById("dayName").textContent = day.name;
+  document.getElementById("weekLabel").textContent = `Неделя ${["I","II","III","IV"][weekNum-1]} · 7-А`;
+
+  const nextCardState = document.getElementById("nextState");
+  const nextTitle = document.getElementById("nextTitle");
+  const nextTime = document.getElementById("nextTime");
+  const countdownRow = document.getElementById("countdownRow");
+  const countdownEl = document.getElementById("countdown");
+  const barFill = document.getElementById("barFill");
+  const listEl = document.getElementById("list");
+
+  /* --- ВЫХОДНОЙ (среда / воскресенье) --- */
+  if (!lessons.length) {
+    nextCardState.textContent = "ВЫХОДНОЙ";
+    nextTitle.innerHTML = `<span class="dayoff-title">ТЫ СЕГОДНЯ ВЫХОДНОЙ!</span>`;
+    nextTime.innerHTML = "Уроков нет — отдыхай 🎉";
+    countdownRow.style.display = "none";
+    listEl.innerHTML = "";
+    renderDays(dayKey);
+    return;
+  }
+
+  countdownRow.style.display = "flex";
+
+  const now = nowMin();
+  let current = null, next = null;
+  for (const l of lessons) {
+    const s = toMin(l.start), e = toMin(l.end);
+    if (now >= s && now < e) current = l;
+    if (now < s && !next) next = l;
+  }
+
+  if (current) {
+    nextCardState.textContent = "ИДЁТ СЕЙЧАС";
+    nextTitle.textContent = current.subject.toUpperCase();
+    nextTime.innerHTML = `до <b>${current.end}</b> · урок ${current.idx}`;
+    const left = toMin(current.end) - now;
+    const total = toMin(current.end) - toMin(current.start);
+    countdownEl.textContent = `${String(Math.floor(left/60)).padStart(2,"0")}:${String(left%60).padStart(2,"0")}`;
+    barFill.style.width = `${Math.max(0, Math.min(100, ((total-left)/total)*100))}%`;
+  } else if (next) {
+    nextCardState.textContent = "СЛЕДУЮЩИЙ УРОК";
+    nextTitle.textContent = next.subject.toUpperCase();
+    nextTime.innerHTML = `<b>${next.start} – ${next.end}</b> · урок ${next.idx}`;
+    const left = toMin(next.start) - now;
+    countdownEl.textContent = left > 0
+      ? `${String(Math.floor(left/60)).padStart(2,"0")}:${String(left%60).padStart(2,"0")}`
+      : "скоро";
+    barFill.style.width = "100%";
+  } else {
+    nextCardState.textContent = "УРОКИ ЗАКОНЧИЛИСЬ";
+    nextTitle.textContent = "СВОБОДА";
+    nextTime.innerHTML = "На сегодня всё 🎉";
+    countdownEl.textContent = "--:--";
+    barFill.style.width = "100%";
+  }
+
+  listEl.innerHTML = "";
+  lessons.forEach(l => {
+    const s = toMin(l.start), e = toMin(l.end);
+    const isNow = now >= s && now < e;
+    const isPassed = now >= e;
+    const div = document.createElement("div");
+    div.className = "item" + (isNow ? " now" : "") + (isPassed ? " passed" : "");
+    const subjHtml = l.subject === "PE"
+      ? `<span class="pe">🏃🏃🏃🏃🏃</span>`
+      : l.subject;
+    div.innerHTML = `
+      <div class="num">${l.idx}</div>
+      <div class="subject">${subjHtml}</div>
+      <div class="time">${l.start}<br>${l.end}</div>
+    `;
+    listEl.appendChild(div);
+  });
+
+  renderDays(dayKey);
+}
+
+function renderDays(dayKey) {
+  const daysEl = document.getElementById("days");
+  daysEl.innerHTML = "";
+  DAY_ORDER.forEach(k => {
+    const b = document.createElement("button");
+    b.className = "day-btn" + (k === dayKey ? " active" : "");
+    b.textContent = SCHEDULE[k].name.slice(0, 2);
+    b.onclick = () => {
+      manualDay = (manualDay === k ? null : k);
+      render();
+    };
+    daysEl.appendChild(b);
+  });
+}
+
+function tick() {
+  const d = new Date();
+  document.getElementById("clock").textContent =
+    String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+  render();
+}
+setInterval(tick, 1000);
+tick();
+</script>
+</body>
+</html>
